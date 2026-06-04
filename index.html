@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FDC">
+<title>FDC — Panel Comercial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f11;--bg2:#17171a;--bg3:#1e1e23;--bg4:#26262d;
+  --border:#2e2e38;--border2:#3a3a48;
+  --text:#f0f0f5;--text2:#9090a8;--text3:#5a5a6e;
+  --blue:#4f8ef7;--blue-bg:#1a2540;--blue-text:#93b8fc;
+  --green:#3ecf8e;--green-bg:#0d2b20;--green-text:#6ee7b7;
+  --amber:#f5a623;--amber-bg:#2a1f0a;--amber-text:#fbbf5a;
+  --red:#ef4444;--red-bg:#2a1010;--red-text:#fc8080;
+  --radius:10px;--radius-lg:14px;--radius-xl:20px;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.6}
+#app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+#sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:transform .3s}
+.sb-logo{padding:20px 16px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-logo-icon{width:34px;height:34px;border-radius:10px;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:600;letter-spacing:-0.5px}
+.sb-logo-name{font-size:16px;font-weight:600;letter-spacing:-0.3px}
+.sb-logo-sub{font-size:11px;color:var(--text3)}
+.sb-nav{padding:10px 8px;flex:1;overflow-y:auto}
+.sb-section{font-size:10px;color:var(--text3);padding:10px 8px 4px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--text2);transition:all .15s;margin-bottom:2px;user-select:none}
+.sb-item:hover{background:var(--bg3);color:var(--text)}
+.sb-item.active{background:var(--blue-bg);color:var(--blue-text);font-weight:500}
+.sb-item svg{width:16px;height:16px;flex-shrink:0;opacity:.8}
+.sb-badge{margin-left:auto;font-size:10px;background:var(--red-bg);color:var(--red-text);padding:1px 6px;border-radius:20px}
+.sb-user{padding:12px 14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.sb-avatar{width:30px;height:30px;border-radius:50%;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--blue-text);flex-shrink:0}
+.sb-uname{font-size:13px;font-weight:500}
+.sb-urole{font-size:11px;color:var(--text3)}
+.sb-logout{margin-left:auto;cursor:pointer;color:var(--text3);display:flex;align-items:center;padding:4px;border-radius:6px;transition:all .15s}
+.sb-logout:hover{color:var(--red-text);background:var(--red-bg)}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:12px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--bg2);flex-shrink:0}
+.topbar-menu{display:none;cursor:pointer;padding:6px;border-radius:8px;transition:background .15s}
+.topbar-menu:hover{background:var(--bg3)}
+.topbar-title{font-size:15px;font-weight:500}
+.topbar-actions{margin-left:auto;display:flex;gap:8px}
+.page-wrap{flex:1;overflow-y:auto;padding:20px}
+.page{display:none}
+.page.active{display:block}
+.page-header{margin-bottom:20px}
+.page-title{font-size:20px;font-weight:600;letter-spacing:-0.4px;margin-bottom:2px}
+.page-sub{font-size:13px;color:var(--text2)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--text);transition:all .15s;font-family:var(--font)}
+.btn:hover{background:var(--bg4);border-color:var(--border2)}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-primary:hover{background:#3d7de8;border-color:#3d7de8}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-icon{padding:7px;border-radius:8px}
+.btn svg{width:15px;height:15px}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:500;color:var(--text2)}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--text3);font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.stat-value{font-size:24px;font-weight:600;letter-spacing:-0.5px;line-height:1.1}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.stat-up{color:var(--green)}
+.stat-dn{color:var(--red)}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.grid-2{grid-template-columns:1fr}}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius-lg);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;color:var(--text3);font-weight:500;padding:10px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;letter-spacing:.04em;text-transform:uppercase}
+td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.cell-name{font-weight:500}
+.cell-muted{color:var(--text2);font-family:var(--mono);font-size:12px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;white-space:nowrap}
+.badge-green{background:var(--green-bg);color:var(--green-text)}
+.badge-amber{background:var(--amber-bg);color:var(--amber-text)}
+.badge-red{background:var(--red-bg);color:var(--red-text)}
+.badge-blue{background:var(--blue-bg);color:var(--blue-text)}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:11px;font-weight:500;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+.form-input{padding:9px 12px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-size:13px;font-family:var(--font);transition:border .15s;outline:none}
+.form-input:focus{border-color:var(--blue)}
+.form-input::placeholder{color:var(--text3)}
+select.form-input option{background:var(--bg3)}
+
+/* CALC BOX */
+.calc-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-top:14px}
+.calc-title{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.calc-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px;color:var(--text2)}
+.calc-row.total{border-top:1px solid var(--border);margin-top:8px;padding-top:10px;color:var(--text);font-weight:600;font-size:14px}
+.calc-accent{color:var(--blue);font-weight:600;font-family:var(--mono)}
+.calc-green{color:var(--green);font-weight:500;font-family:var(--mono)}
+
+/* MOVEMENTS */
+.mov{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.mov:last-child{border-bottom:none}
+.mov-icon{width:32px;height:32px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mov-icon.in{background:var(--green-bg);color:var(--green)}
+.mov-icon.out{background:var(--red-bg);color:var(--red)}
+.mov-name{font-size:13px;font-weight:500}
+.mov-date{font-size:11px;color:var(--text3)}
+.mov-amt{font-size:13px;font-weight:600;margin-left:auto;font-family:var(--mono)}
+.mov-amt.in{color:var(--green)}
+.mov-amt.out{color:var(--red)}
+
+/* CHART BARS */
+.bars{display:flex;align-items:flex-end;gap:6px;height:72px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:4px 4px 0 0;background:var(--blue);opacity:.7;min-height:4px}
+.bar-lbl{font-size:10px;color:var(--text3)}
+
+/* SAVED CARDS */
+.saved-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.saved-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:border-color .15s}
+.saved-card:hover{border-color:var(--border2)}
+.saved-thumb{height:90px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:36px}
+.saved-body{padding:12px}
+.saved-name{font-size:13px;font-weight:500;margin-bottom:3px}
+.saved-meta{font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.4}
+.saved-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* USERS */
+.users-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.user-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 16px;text-align:center;transition:border-color .15s}
+.user-card:hover{border-color:var(--border2)}
+.u-av{width:50px;height:50px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600}
+.u-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.u-role{font-size:12px;color:var(--text3)}
+.user-add{border-style:dashed;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text3);min-height:130px}
+.user-add:hover{border-color:var(--blue);color:var(--blue-text)}
+
+/* CONFIG */
+.config-section{margin-bottom:20px}
+.config-section-title{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:500px){.config-grid{grid-template-columns:1fr}}
+
+/* LOGIN */
+.login-wrap{display:flex;align-items:center;justify-content:center;height:100vh;background:var(--bg)}
+.login-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-xl);padding:32px;width:320px}
+.login-logo{text-align:center;margin-bottom:24px}
+.login-logo-icon{width:52px;height:52px;border-radius:14px;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:700;margin:0 auto 10px;letter-spacing:-1px}
+.login-title{font-size:20px;font-weight:700;letter-spacing:-0.5px;margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--text2)}
+.login-err{background:var(--red-bg);border:1px solid var(--red);color:var(--red-text);font-size:12px;padding:9px 12px;border-radius:var(--radius);margin-bottom:14px;display:none}
+.login-footer{font-size:11px;color:var(--text3);text-align:center;margin-top:16px}
+
+/* MOBILE */
+@media(max-width:640px){
+  #sidebar{position:fixed;left:0;top:0;height:100%;z-index:100;transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  .topbar-menu{display:flex}
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99}
+  .overlay.show{display:block}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .form-grid{grid-template-columns:1fr}
+}
+
+/* ANIMATIONS */
+.page.active{animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="login-logo-icon">FDC</div>
+        <div class="login-title">Bienvenido</div>
+        <div class="login-sub">Panel de gestión comercial</div>
+      </div>
+      <div class="login-err" id="login-err">Usuario o contraseña incorrectos</div>
+      <div class="form-group" style="margin-bottom:10px">
+        <label class="form-label">Usuario</label>
+        <input class="form-input" id="lu" type="text" placeholder="Ingresa tu usuario" autocomplete="off">
+      </div>
+      <div class="form-group" style="margin-bottom:18px">
+        <label class="form-label">Contraseña</label>
+        <input class="form-input" id="lp" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="doLogin()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+        Ingresar
+      </button>
+      <div class="login-footer">FDC · Sistema de gestión interna</div>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY MOBILE -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <div id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">F</div>
+      <div><div class="sb-logo-name">FDC</div><div class="sb-logo-sub">Panel comercial</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section">Principal</div>
+      <div class="sb-item active" onclick="nav('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="sb-item" onclick="nav('productos',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+        Productos
+      </div>
+      <div class="sb-item" onclick="nav('guardado',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        Guardado
+        <span class="sb-badge" id="saved-badge">2</span>
+      </div>
+      <div class="sb-section">Sistema</div>
+      <div class="sb-item" onclick="nav('usuarios',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        Usuarios
+      </div>
+      <div class="sb-item" onclick="nav('config',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Configuración
+      </div>
+    </nav>
+    <div class="sb-user">
+      <div class="sb-avatar">IN</div>
+      <div><div class="sb-uname">INT</div><div class="sb-urole">Administrador</div></div>
+      <div class="sb-logout" onclick="doLogout()" title="Cerrar sesión">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div class="topbar">
+      <div class="topbar-menu" onclick="toggleSidebar()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </div>
+      <span class="topbar-title" id="topbar-title">Dashboard</span>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </div>
+
+    <div class="page-wrap">
+
+      <!-- DASHBOARD -->
+      <div id="dashboard" class="page active">
+        <div class="stats-grid">
+          <div class="stat"><div class="stat-label">Productos</div><div class="stat-value" id="s-total">3</div><div class="stat-sub">En inventario</div></div>
+          <div class="stat"><div class="stat-label">Valor inventario</div><div class="stat-value" id="s-valor">—</div><div class="stat-sub stat-up" id="s-valor-sub">calculando…</div></div>
+          <div class="stat"><div class="stat-label">Ganancia est.</div><div class="stat-value" id="s-ganancia">—</div><div class="stat-sub" id="s-margen">— de margen</div></div>
+          <div class="stat"><div class="stat-label">Stock bajo</div><div class="stat-value stat-dn" id="s-bajo">1</div><div class="stat-sub">Requieren reposición</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Ventas — últimos 6 meses</span></div>
+            <div class="bars" id="dash-bars"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Últimos movimientos</span></div>
+            <div id="dash-movs">
+              <div class="mov"><div class="mov-icon in"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div><div><div class="mov-name">Ingreso stock</div><div class="mov-date">Hoy, 10:30</div></div><div class="mov-amt in">+50 un.</div></div>
+              <div class="mov"><div class="mov-icon out"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg></div><div><div class="mov-name">Venta MercadoLibre</div><div class="mov-date">Hoy, 09:15</div></div><div class="mov-amt out">−3 un.</div></div>
+              <div class="mov"><div class="mov-icon in"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div><div><div class="mov-name">Nuevo producto</div><div class="mov-date">Ayer, 16:00</div></div><div class="mov-amt in">+1</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTOS -->
+      <div id="productos" class="page">
+        <div id="prod-form-wrap" style="display:none;margin-bottom:16px">
+          <div class="card">
+            <div class="card-header"><span style="font-size:14px;font-weight:600">Nuevo producto</span><button class="btn btn-sm" onclick="toggleProdForm()">Cancelar</button></div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Nombre del producto</label><input class="form-input" id="p-nombre" type="text" placeholder="Ej: Auriculares Bluetooth"></div>
+              <div class="form-group"><label class="form-label">Código SKU</label><input class="form-input" id="p-sku" type="text" placeholder="SKU-001"></div>
+              <div class="form-group"><label class="form-label">Categoría</label><input class="form-input" id="p-cat" type="text" placeholder="Electrónica"></div>
+              <div class="form-group"><label class="form-label">Cantidad en stock</label><input class="form-input" id="p-stock" type="number" placeholder="0" min="0"></div>
+              <div class="form-group"><label class="form-label">Costo de compra ($)</label><input class="form-input" id="p-costo" type="number" placeholder="0" oninput="calcPrecio()"></div>
+              <div class="form-group"><label class="form-label">Precio de venta ($)</label>
+                <div style="display:flex;gap:6px">
+                  <input class="form-input" id="p-precio" type="number" placeholder="0" oninput="calcGanancia()" style="flex:1">
+                  <button class="btn btn-sm btn-primary" onclick="rellenar()" title="Rellenar automático">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    Rellenar
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="calc-box" id="calc-box" style="display:none">
+              <div class="calc-title">Calculadora inteligente</div>
+              <div class="calc-row"><span>Costo base</span><span id="c-costo" class="calc-accent">$0</span></div>
+              <div class="calc-row"><span id="c-ml-l">Comisión ML (13%)</span><span id="c-ml" class="calc-accent">$0</span></div>
+              <div class="calc-row"><span id="c-iva-l">IVA (19%)</span><span id="c-iva" class="calc-accent">$0</span></div>
+              <div class="calc-row"><span id="c-op-l">Costos op. (5%)</span><span id="c-op" class="calc-accent">$0</span></div>
+              <div class="calc-row"><span id="c-mg-l">Margen (30%)</span><span id="c-mg" class="calc-accent">$0</span></div>
+              <div class="calc-row total"><span>Precio recomendado</span><span id="c-total" class="calc-accent">$0</span></div>
+              <div class="calc-row" style="margin-top:6px"><span>Ganancia real</span><span id="c-ganreal" class="calc-green">$0</span></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:14px">
+              <button class="btn btn-primary" onclick="addProducto()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Guardar producto
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Producto</th><th>SKU</th><th>Categoría</th><th>Stock</th><th>Costo</th><th>Precio</th><th>Margen</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="prod-tbody">
+              <tr><td class="cell-name">Auriculares BT Pro</td><td class="cell-muted">SKU-001</td><td>Electrónica</td><td>15</td><td>$8.500</td><td>$18.900</td><td>55%</td><td><span class="badge badge-green">OK</span></td><td><button class="btn btn-sm btn-icon" onclick="delRow(this)" title="Eliminar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></td></tr>
+              <tr><td class="cell-name">Cable USB-C 2m</td><td class="cell-muted">SKU-002</td><td>Accesorios</td><td>3</td><td>$1.200</td><td>$3.500</td><td>66%</td><td><span class="badge badge-amber">Bajo stock</span></td><td><button class="btn btn-sm btn-icon" onclick="delRow(this)" title="Eliminar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></td></tr>
+              <tr><td class="cell-name">Cargador 65W</td><td class="cell-muted">SKU-003</td><td>Electrónica</td><td>0</td><td>$5.600</td><td>$12.900</td><td>57%</td><td><span class="badge badge-red">Sin stock</span></td><td><button class="btn btn-sm btn-icon" onclick="delRow(this)" title="Eliminar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- GUARDADO -->
+      <div id="guardado" class="page">
+        <div id="saved-form-wrap" style="display:none;margin-bottom:16px">
+          <div class="card">
+            <div class="card-header"><span style="font-size:14px;font-weight:600">Agregar producto guardado</span><button class="btn btn-sm" onclick="toggleSavedForm()">Cancelar</button></div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" id="s-nombre" type="text" placeholder="Nombre del producto"></div>
+              <div class="form-group"><label class="form-label">Proveedor</label><input class="form-input" id="s-prov" type="text" placeholder="Nombre proveedor"></div>
+              <div class="form-group"><label class="form-label">Precio proveedor ($)</label><input class="form-input" id="s-precio" type="number" placeholder="0"></div>
+              <div class="form-group"><label class="form-label">Cantidad mínima</label><input class="form-input" id="s-min" type="number" placeholder="1" min="1"></div>
+              <div class="form-group full"><label class="form-label">Link proveedor</label><input class="form-input" id="s-link" type="text" placeholder="https://..."></div>
+              <div class="form-group full"><label class="form-label">Observaciones</label><input class="form-input" id="s-obs" type="text" placeholder="Notas adicionales..."></div>
+            </div>
+            <div style="margin-top:14px">
+              <button class="btn btn-primary" onclick="addSaved()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Guardar
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="saved-grid" id="saved-grid">
+          <div class="saved-card">
+            <div class="saved-thumb">👕</div>
+            <div class="saved-body">
+              <div class="saved-name">Polera algodón 300g</div>
+              <div class="saved-meta">Textil CR · $2.800 · Mín. 50u</div>
+              <div class="saved-actions">
+                <button class="btn btn-sm btn-primary" onclick="savedToProduct(this,'Polera algodón 300g')">A productos</button>
+                <button class="btn btn-sm" onclick="this.closest('.saved-card').remove();updateSavedBadge()">Eliminar</button>
+              </div>
+            </div>
+          </div>
+          <div class="saved-card">
+            <div class="saved-thumb">📱</div>
+            <div class="saved-body">
+              <div class="saved-name">Soporte auto magnético</div>
+              <div class="saved-meta">AliExpress · $1.100 · Mín. 10u</div>
+              <div class="saved-actions">
+                <button class="btn btn-sm btn-primary" onclick="savedToProduct(this,'Soporte auto magnético')">A productos</button>
+                <button class="btn btn-sm" onclick="this.closest('.saved-card').remove();updateSavedBadge()">Eliminar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USUARIOS -->
+      <div id="usuarios" class="page">
+        <div class="users-grid">
+          <div class="user-card">
+            <div class="u-av" style="background:#1a2540;color:#93b8fc">FE</div>
+            <div class="u-name">Fernando</div>
+            <div class="u-role">Administrador</div>
+          </div>
+          <div class="user-card">
+            <div class="u-av" style="background:#0d2b20;color:#6ee7b7">CA</div>
+            <div class="u-name">Catalina</div>
+            <div class="u-role">Gestión</div>
+          </div>
+          <div class="user-card">
+            <div class="u-av" style="background:#2a1f0a;color:#fbbf5a">DA</div>
+            <div class="u-name">Daily</div>
+            <div class="u-role">Gestión</div>
+          </div>
+          <div class="user-card user-add">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 10-16 0"/><line x1="12" y1="14" x2="12" y2="20"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+            <span style="font-size:13px">Agregar usuario</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONFIGURACIÓN -->
+      <div id="config" class="page">
+        <div class="card">
+          <div class="config-section">
+            <div class="config-section-title">Comisiones y costos</div>
+            <div class="config-grid">
+              <div class="form-group"><label class="form-label">Comisión MercadoLibre (%)</label><input class="form-input" id="cfg-ml" type="number" value="13" min="0" max="100" oninput="saveConfig()"></div>
+              <div class="form-group"><label class="form-label">IVA (%)</label><input class="form-input" id="cfg-iva" type="number" value="19" min="0" max="100" oninput="saveConfig()"></div>
+              <div class="form-group"><label class="form-label">Margen de ganancia (%)</label><input class="form-input" id="cfg-mg" type="number" value="30" min="0" max="100" oninput="saveConfig()"></div>
+              <div class="form-group"><label class="form-label">Costos operacionales (%)</label><input class="form-input" id="cfg-op" type="number" value="5" min="0" max="100" oninput="saveConfig()"></div>
+            </div>
+          </div>
+          <div class="config-section">
+            <div class="config-section-title">Empresa</div>
+            <div class="config-grid">
+              <div class="form-group"><label class="form-label">Nombre empresa</label><input class="form-input" id="cfg-empresa" type="text" value="FDC"></div>
+              <div class="form-group"><label class="form-label">Moneda</label>
+                <select class="form-input" id="cfg-moneda">
+                  <option value="CLP">CLP — Peso chileno</option>
+                  <option value="USD">USD — Dólar</option>
+                  <option value="ARS">ARS — Peso argentino</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="cfg-save-btn" onclick="saveConfig(true)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Guardar configuración
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /page-wrap -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+const CFG={ml:13,iva:19,mg:30,op:5};
+const PAGE_TITLES={dashboard:'Dashboard',productos:'Productos',guardado:'Guardado',usuarios:'Usuarios',config:'Configuración'};
+
+// LOGIN
+function doLogin(){
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value;
+  const err=document.getElementById('login-err');
+  if(u==='INT'&&p==='3690'){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    buildBars();
+    updateDashStats();
+  } else {
+    err.style.display='block';
+    document.getElementById('lp').value='';
+    setTimeout(()=>err.style.display='none',3000);
+  }
+}
+function doLogout(){
+  document.getElementById('login-screen').style.display='block';
+  document.getElementById('app').style.display='none';
+  document.getElementById('lu').value='';
+  document.getElementById('lp').value='';
+}
+
+// NAV
+function nav(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('topbar-title').textContent=PAGE_TITLES[id]||id;
+  const actions=document.getElementById('topbar-actions');
+  if(id==='productos'){
+    actions.innerHTML=`<button class="btn btn-primary btn-sm" onclick="toggleProdForm()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Agregar</button>`;
+  } else if(id==='guardado'){
+    actions.innerHTML=`<button class="btn btn-primary btn-sm" onclick="toggleSavedForm()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Agregar</button>`;
+  } else {
+    actions.innerHTML='';
+  }
+  closeSidebar();
+}
+
+// SIDEBAR MOBILE
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// DASHBOARD
+function buildBars(){
+  const data=[42,68,55,80,73,91],labels=['Ene','Feb','Mar','Abr','May','Jun'];
+  const max=Math.max(...data);
+  document.getElementById('dash-bars').innerHTML=data.map((v,i)=>`<div class="bar-wrap"><div class="bar" style="height:${Math.round(v/max*62)}px"></div><div class="bar-lbl">${labels[i]}</div></div>`).join('');
+}
+function updateDashStats(){
+  const rows=document.querySelectorAll('#prod-tbody tr');
+  let total=0,valor=0,ganancia=0,bajo=0;
+  rows.forEach(r=>{
+    const cells=r.querySelectorAll('td');
+    if(cells.length<8)return;
+    total++;
+    const stock=parseInt(cells[3].textContent)||0;
+    const costo=parseMoney(cells[4].textContent);
+    const precio=parseMoney(cells[5].textContent);
+    valor+=costo*stock;
+    ganancia+=(precio-costo)*stock;
+    if(stock<=3)bajo++;
+  });
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-valor').textContent='$'+Math.round(valor/1000)+'k';
+  document.getElementById('s-ganancia').textContent='$'+Math.round(ganancia/1000)+'k';
+  document.getElementById('s-bajo').textContent=bajo;
+  document.getElementById('s-margen').textContent=valor>0?Math.round(ganancia/valor*100)+'% de margen':'—';
+}
+function parseMoney(s){return parseInt((s||'').replace(/[$.]/g,''))||0;}
+
+// FORMS
+function toggleProdForm(){
+  const w=document.getElementById('prod-form-wrap');
+  w.style.display=w.style.display==='none'?'block':'none';
+}
+function toggleSavedForm(){
+  const w=document.getElementById('saved-form-wrap');
+  w.style.display=w.style.display==='none'?'block':'none';
+}
+
+// CALCULADORA
+function calcPrecio(){
+  const costo=parseFloat(document.getElementById('p-costo').value)||0;
+  const box=document.getElementById('calc-box');
+  if(!costo){box.style.display='none';return;}
+  box.style.display='block';
+  const ml=costo*(CFG.ml/100),iva=costo*(CFG.iva/100),op=costo*(CFG.op/100),mg=costo*(CFG.mg/100);
+  const total=costo+ml+iva+op+mg;
+  const fmt=v=>'$'+Math.round(v).toLocaleString('es-CL');
+  document.getElementById('c-costo').textContent=fmt(costo);
+  document.getElementById('c-ml').textContent=fmt(ml);
+  document.getElementById('c-iva').textContent=fmt(iva);
+  document.getElementById('c-op').textContent=fmt(op);
+  document.getElementById('c-mg').textContent=fmt(mg);
+  document.getElementById('c-total').textContent=fmt(total);
+  document.getElementById('c-ml-l').textContent=`Comisión ML (${CFG.ml}%)`;
+  document.getElementById('c-iva-l').textContent=`IVA (${CFG.iva}%)`;
+  document.getElementById('c-op-l').textContent=`Costos op. (${CFG.op}%)`;
+  document.getElementById('c-mg-l').textContent=`Margen (${CFG.mg}%)`;
+  calcGanancia();
+}
+function calcGanancia(){
+  const costo=parseFloat(document.getElementById('p-costo').value)||0;
+  const precio=parseFloat(document.getElementById('p-precio').value)||0;
+  if(!costo)return;
+  const costoTotal=costo*(1+(CFG.ml+CFG.iva+CFG.op)/100);
+  const gan=precio-costoTotal;
+  const pct=precio?Math.round(gan/precio*100):0;
+  document.getElementById('c-ganreal').textContent='$'+Math.round(gan).toLocaleString('es-CL')+' ('+pct+'%)';
+}
+function rellenar(){
+  const costo=parseFloat(document.getElementById('p-costo').value)||0;
+  if(!costo)return;
+  const total=Math.round(costo*(1+(CFG.ml+CFG.iva+CFG.op+CFG.mg)/100));
+  document.getElementById('p-precio').value=total;
+  calcGanancia();
+}
+
+// ADD PRODUCTO
+function addProducto(){
+  const n=document.getElementById('p-nombre').value.trim();
+  if(!n)return alert('Ingresa el nombre del producto');
+  const sku=document.getElementById('p-sku').value||'—';
+  const cat=document.getElementById('p-cat').value||'—';
+  const stock=parseInt(document.getElementById('p-stock').value)||0;
+  const costo=parseFloat(document.getElementById('p-costo').value)||0;
+  const precio=parseFloat(document.getElementById('p-precio').value)||0;
+  const margen=precio&&costo?Math.round((precio-costo)/precio*100):0;
+  const badge=stock===0?'badge-red':(stock<=3?'badge-amber':'badge-green');
+  const badgeT=stock===0?'Sin stock':(stock<=3?'Bajo stock':'OK');
+  const fmt=v=>'$'+Math.round(v).toLocaleString('es-CL');
+  const tbody=document.getElementById('prod-tbody');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="cell-name">${n}</td><td class="cell-muted">${sku}</td><td>${cat}</td><td>${stock}</td><td>${fmt(costo)}</td><td>${fmt(precio)}</td><td>${margen}%</td><td><span class="badge ${badge}">${badgeT}</span></td><td><button class="btn btn-sm btn-icon" onclick="delRow(this)" title="Eliminar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></td>`;
+  tbody.appendChild(tr);
+  ['p-nombre','p-sku','p-cat','p-stock','p-costo','p-precio'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('calc-box').style.display='none';
+  toggleProdForm();
+  updateDashStats();
+}
+function delRow(btn){
+  if(confirm('¿Eliminar este producto?')){btn.closest('tr').remove();updateDashStats();}
+}
+
+// GUARDADO
+function addSaved(){
+  const n=document.getElementById('s-nombre').value.trim();
+  if(!n)return alert('Ingresa el nombre');
+  const prov=document.getElementById('s-prov').value||'—';
+  const precio=parseInt(document.getElementById('s-precio').value)||0;
+  const min=parseInt(document.getElementById('s-min').value)||1;
+  const link=document.getElementById('s-link').value;
+  const obs=document.getElementById('s-obs').value;
+  const grid=document.getElementById('saved-grid');
+  const card=document.createElement('div');
+  card.className='saved-card';
+  card.innerHTML=`<div class="saved-thumb">📦</div><div class="saved-body"><div class="saved-name">${n}</div><div class="saved-meta">${prov} · $${precio.toLocaleString('es-CL')} · Mín. ${min}u${obs?'<br>'+obs:''}</div><div class="saved-actions">${link?`<a href="${link}" target="_blank" class="btn btn-sm">Ver link</a>`:''}<button class="btn btn-sm btn-primary" onclick="savedToProduct(this,'${n}')">A productos</button><button class="btn btn-sm" onclick="this.closest('.saved-card').remove();updateSavedBadge()">Eliminar</button></div></div>`;
+  grid.insertBefore(card,grid.firstChild);
+  ['s-nombre','s-prov','s-precio','s-min','s-link','s-obs'].forEach(id=>document.getElementById(id).value='');
+  toggleSavedForm();
+  updateSavedBadge();
+}
+function savedToProduct(btn,name){
+  btn.closest('.saved-card').remove();
+  updateSavedBadge();
+  nav('productos',document.querySelector('.sb-item:nth-child(2)'));
+  setTimeout(()=>{toggleProdForm();document.getElementById('p-nombre').value=name;},200);
+}
+function updateSavedBadge(){
+  const count=document.querySelectorAll('#saved-grid .saved-card').length;
+  const badge=document.getElementById('saved-badge');
+  badge.textContent=count;
+  badge.style.display=count>0?'':'none';
+}
+
+// CONFIG
+function saveConfig(show){
+  CFG.ml=parseFloat(document.getElementById('cfg-ml').value)||13;
+  CFG.iva=parseFloat(document.getElementById('cfg-iva').value)||19;
+  CFG.mg=parseFloat(document.getElementById('cfg-mg').value)||30;
+  CFG.op=parseFloat(document.getElementById('cfg-op').value)||5;
+  if(show){
+    const btn=document.getElementById('cfg-save-btn');
+    btn.textContent='✓ Guardado';
+    setTimeout(()=>{btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Guardar configuración';},2000);
+  }
+}
+
+// PWA
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    const sw=`self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>new Response(''))))`;
+    const blob=new Blob([sw],{type:'application/javascript'});
+    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
