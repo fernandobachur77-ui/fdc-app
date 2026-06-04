@@ -9,6 +9,7 @@
 <title>FDC — Panel Comercial</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -176,6 +177,16 @@ select.form-input option{background:var(--bg3)}
 .login-err{background:var(--red-bg);border:1px solid var(--red);color:var(--red-text);font-size:12px;padding:9px 12px;border-radius:var(--radius);margin-bottom:14px;display:none}
 .login-footer{font-size:11px;color:var(--text3);text-align:center;margin-top:16px}
 
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px 16px;border-radius:var(--radius-lg);font-size:13px;z-index:999;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.ok{border-color:var(--green);color:var(--green-text)}
+.toast.err{border-color:var(--red);color:var(--red-text)}
+
+/* LOADING */
+.loading{display:inline-block;width:14px;height:14px;border:2px solid var(--border2);border-top-color:var(--blue);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
 /* MOBILE */
 @media(max-width:640px){
   #sidebar{position:fixed;left:0;top:0;height:100%;z-index:100;transform:translateX(-100%)}
@@ -229,6 +240,9 @@ select.form-input option{background:var(--bg3)}
 <!-- OVERLAY MOBILE -->
 <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
 
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
 <!-- APP -->
 <div id="app" style="display:none">
   <div id="sidebar">
@@ -249,7 +263,7 @@ select.form-input option{background:var(--bg3)}
       <div class="sb-item" onclick="nav('guardado',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
         Guardado
-        <span class="sb-badge" id="saved-badge">2</span>
+        <span class="sb-badge" id="saved-badge" style="display:none">0</span>
       </div>
       <div class="sb-section">Sistema</div>
       <div class="sb-item" onclick="nav('usuarios',this)">
@@ -284,10 +298,10 @@ select.form-input option{background:var(--bg3)}
       <!-- DASHBOARD -->
       <div id="dashboard" class="page active">
         <div class="stats-grid">
-          <div class="stat"><div class="stat-label">Productos</div><div class="stat-value" id="s-total">3</div><div class="stat-sub">En inventario</div></div>
+          <div class="stat"><div class="stat-label">Productos</div><div class="stat-value" id="s-total">—</div><div class="stat-sub">En inventario</div></div>
           <div class="stat"><div class="stat-label">Valor inventario</div><div class="stat-value" id="s-valor">—</div><div class="stat-sub stat-up" id="s-valor-sub">calculando…</div></div>
           <div class="stat"><div class="stat-label">Ganancia est.</div><div class="stat-value" id="s-ganancia">—</div><div class="stat-sub" id="s-margen">— de margen</div></div>
-          <div class="stat"><div class="stat-label">Stock bajo</div><div class="stat-value stat-dn" id="s-bajo">1</div><div class="stat-sub">Requieren reposición</div></div>
+          <div class="stat"><div class="stat-label">Stock bajo</div><div class="stat-value stat-dn" id="s-bajo">—</div><div class="stat-sub">Requieren reposición</div></div>
         </div>
         <div class="grid-2">
           <div class="card">
@@ -297,9 +311,7 @@ select.form-input option{background:var(--bg3)}
           <div class="card">
             <div class="card-header"><span class="card-title">Últimos movimientos</span></div>
             <div id="dash-movs">
-              <div class="mov"><div class="mov-icon in"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div><div><div class="mov-name">Ingreso stock</div><div class="mov-date">Hoy, 10:30</div></div><div class="mov-amt in">+50 un.</div></div>
-              <div class="mov"><div class="mov-icon out"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg></div><div><div class="mov-name">Venta MercadoLibre</div><div class="mov-date">Hoy, 09:15</div></div><div class="mov-amt out">−3 un.</div></div>
-              <div class="mov"><div class="mov-icon in"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div><div><div class="mov-name">Nuevo producto</div><div class="mov-date">Ayer, 16:00</div></div><div class="mov-amt in">+1</div></div>
+              <div style="color:var(--text3);font-size:13px;padding:10px 0">Sin movimientos aún</div>
             </div>
           </div>
         </div>
@@ -337,7 +349,7 @@ select.form-input option{background:var(--bg3)}
               <div class="calc-row" style="margin-top:6px"><span>Ganancia real</span><span id="c-ganreal" class="calc-green">$0</span></div>
             </div>
             <div style="display:flex;gap:8px;margin-top:14px">
-              <button class="btn btn-primary" onclick="addProducto()">
+              <button class="btn btn-primary" id="btn-guardar-prod" onclick="addProducto()">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                 Guardar producto
               </button>
@@ -348,9 +360,7 @@ select.form-input option{background:var(--bg3)}
           <table>
             <thead><tr><th>Producto</th><th>SKU</th><th>Categoría</th><th>Stock</th><th>Costo</th><th>Precio</th><th>Margen</th><th>Estado</th><th></th></tr></thead>
             <tbody id="prod-tbody">
-              <tr><td class="cell-name">Auriculares BT Pro</td><td class="cell-muted">SKU-001</td><td>Electrónica</td><td>15</td><td>$8.500</td><td>$18.900</td><td>55%</td><td><span class="badge badge-green">OK</span></td><td><button class="btn btn-sm btn-icon" onclick="delRow(this)" title="Eliminar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></td></tr>
-              <tr><td class="cell-name">Cable USB-C 2m</td><td class="cell-muted">SKU-002</td><td>Accesorios</td><td>3</td><td>$1.200</td><td>$3.500</td><td>66%</td><td><span class="badge badge-amber">Bajo stock</span></td><td><button class="btn btn-sm btn-icon" onclick="delRow(this)" title="Eliminar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></td></tr>
-              <tr><td class="cell-name">Cargador 65W</td><td class="cell-muted">SKU-003</td><td>Electrónica</td><td>0</td><td>$5.600</td><td>$12.900</td><td>57%</td><td><span class="badge badge-red">Sin stock</span></td><td><button class="btn btn-sm btn-icon" onclick="delRow(this)" title="Eliminar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></td></tr>
+              <tr id="prod-empty"><td colspan="9" style="text-align:center;color:var(--text3);padding:24px">Cargando productos…</td></tr>
             </tbody>
           </table>
         </div>
@@ -370,7 +380,7 @@ select.form-input option{background:var(--bg3)}
               <div class="form-group full"><label class="form-label">Observaciones</label><input class="form-input" id="s-obs" type="text" placeholder="Notas adicionales..."></div>
             </div>
             <div style="margin-top:14px">
-              <button class="btn btn-primary" onclick="addSaved()">
+              <button class="btn btn-primary" id="btn-guardar-saved" onclick="addSaved()">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                 Guardar
               </button>
@@ -378,28 +388,7 @@ select.form-input option{background:var(--bg3)}
           </div>
         </div>
         <div class="saved-grid" id="saved-grid">
-          <div class="saved-card">
-            <div class="saved-thumb">👕</div>
-            <div class="saved-body">
-              <div class="saved-name">Polera algodón 300g</div>
-              <div class="saved-meta">Textil CR · $2.800 · Mín. 50u</div>
-              <div class="saved-actions">
-                <button class="btn btn-sm btn-primary" onclick="savedToProduct(this,'Polera algodón 300g')">A productos</button>
-                <button class="btn btn-sm" onclick="this.closest('.saved-card').remove();updateSavedBadge()">Eliminar</button>
-              </div>
-            </div>
-          </div>
-          <div class="saved-card">
-            <div class="saved-thumb">📱</div>
-            <div class="saved-body">
-              <div class="saved-name">Soporte auto magnético</div>
-              <div class="saved-meta">AliExpress · $1.100 · Mín. 10u</div>
-              <div class="saved-actions">
-                <button class="btn btn-sm btn-primary" onclick="savedToProduct(this,'Soporte auto magnético')">A productos</button>
-                <button class="btn btn-sm" onclick="this.closest('.saved-card').remove();updateSavedBadge()">Eliminar</button>
-              </div>
-            </div>
-          </div>
+          <div style="color:var(--text3);font-size:13px;padding:10px 0">Cargando guardados…</div>
         </div>
       </div>
 
@@ -434,10 +423,10 @@ select.form-input option{background:var(--bg3)}
           <div class="config-section">
             <div class="config-section-title">Comisiones y costos</div>
             <div class="config-grid">
-              <div class="form-group"><label class="form-label">Comisión MercadoLibre (%)</label><input class="form-input" id="cfg-ml" type="number" value="13" min="0" max="100" oninput="saveConfig()"></div>
-              <div class="form-group"><label class="form-label">IVA (%)</label><input class="form-input" id="cfg-iva" type="number" value="19" min="0" max="100" oninput="saveConfig()"></div>
-              <div class="form-group"><label class="form-label">Margen de ganancia (%)</label><input class="form-input" id="cfg-mg" type="number" value="30" min="0" max="100" oninput="saveConfig()"></div>
-              <div class="form-group"><label class="form-label">Costos operacionales (%)</label><input class="form-input" id="cfg-op" type="number" value="5" min="0" max="100" oninput="saveConfig()"></div>
+              <div class="form-group"><label class="form-label">Comisión MercadoLibre (%)</label><input class="form-input" id="cfg-ml" type="number" value="13" min="0" max="100"></div>
+              <div class="form-group"><label class="form-label">IVA (%)</label><input class="form-input" id="cfg-iva" type="number" value="19" min="0" max="100"></div>
+              <div class="form-group"><label class="form-label">Margen de ganancia (%)</label><input class="form-input" id="cfg-mg" type="number" value="30" min="0" max="100"></div>
+              <div class="form-group"><label class="form-label">Costos operacionales (%)</label><input class="form-input" id="cfg-op" type="number" value="5" min="0" max="100"></div>
             </div>
           </div>
           <div class="config-section">
@@ -465,212 +454,369 @@ select.form-input option{background:var(--bg3)}
 </div><!-- /app -->
 
 <script>
-const CFG={ml:13,iva:19,mg:30,op:5};
-const PAGE_TITLES={dashboard:'Dashboard',productos:'Productos',guardado:'Guardado',usuarios:'Usuarios',config:'Configuración'};
+// ============================================================
+// SUPABASE CONFIG
+// ============================================================
+const SUPABASE_URL = 'https://lrsbbkziucmdhqbzirps.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_0B6_uokpDLT1U-CMivUkJw_RxcObddW';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// ============================================================
+// CONFIG GLOBAL
+// ============================================================
+const CFG = {ml:13, iva:19, mg:30, op:5};
+const PAGE_TITLES = {dashboard:'Dashboard',productos:'Productos',guardado:'Guardado',usuarios:'Usuarios',config:'Configuración'};
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+// ============================================================
 // LOGIN
-function doLogin(){
-  const u=document.getElementById('lu').value.trim();
-  const p=document.getElementById('lp').value;
-  const err=document.getElementById('login-err');
-  if(u==='INT'&&p==='3690'){
-    document.getElementById('login-screen').style.display='none';
-    document.getElementById('app').style.display='flex';
-    buildBars();
-    updateDashStats();
+// ============================================================
+function doLogin() {
+  const u = document.getElementById('lu').value.trim();
+  const p = document.getElementById('lp').value;
+  const err = document.getElementById('login-err');
+  if (u === 'INT' && p === '3690') {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    initApp();
   } else {
-    err.style.display='block';
-    document.getElementById('lp').value='';
-    setTimeout(()=>err.style.display='none',3000);
+    err.style.display = 'block';
+    document.getElementById('lp').value = '';
+    setTimeout(() => err.style.display = 'none', 3000);
   }
 }
-function doLogout(){
-  document.getElementById('login-screen').style.display='block';
-  document.getElementById('app').style.display='none';
-  document.getElementById('lu').value='';
-  document.getElementById('lp').value='';
+function doLogout() {
+  document.getElementById('login-screen').style.display = 'block';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('lu').value = '';
+  document.getElementById('lp').value = '';
 }
 
+// ============================================================
+// INIT APP — carga todo desde Supabase
+// ============================================================
+async function initApp() {
+  buildBars();
+  await loadConfig();
+  await loadProductos();
+  await loadGuardados();
+  updateDashStats();
+}
+
+// ============================================================
 // NAV
-function nav(id,el){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+// ============================================================
+function nav(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  if(el)el.classList.add('active');
-  document.getElementById('topbar-title').textContent=PAGE_TITLES[id]||id;
-  const actions=document.getElementById('topbar-actions');
-  if(id==='productos'){
-    actions.innerHTML=`<button class="btn btn-primary btn-sm" onclick="toggleProdForm()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Agregar</button>`;
-  } else if(id==='guardado'){
-    actions.innerHTML=`<button class="btn btn-primary btn-sm" onclick="toggleSavedForm()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Agregar</button>`;
+  if (el) el.classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[id] || id;
+  const actions = document.getElementById('topbar-actions');
+  if (id === 'productos') {
+    actions.innerHTML = `<button class="btn btn-primary btn-sm" onclick="toggleProdForm()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Agregar</button>`;
+  } else if (id === 'guardado') {
+    actions.innerHTML = `<button class="btn btn-primary btn-sm" onclick="toggleSavedForm()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Agregar</button>`;
   } else {
-    actions.innerHTML='';
+    actions.innerHTML = '';
   }
   closeSidebar();
 }
 
+// ============================================================
 // SIDEBAR MOBILE
-function toggleSidebar(){
+// ============================================================
+function toggleSidebar() {
   document.getElementById('sidebar').classList.toggle('open');
   document.getElementById('overlay').classList.toggle('show');
 }
-function closeSidebar(){
+function closeSidebar() {
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('overlay').classList.remove('show');
 }
 
+// ============================================================
 // DASHBOARD
-function buildBars(){
-  const data=[42,68,55,80,73,91],labels=['Ene','Feb','Mar','Abr','May','Jun'];
-  const max=Math.max(...data);
-  document.getElementById('dash-bars').innerHTML=data.map((v,i)=>`<div class="bar-wrap"><div class="bar" style="height:${Math.round(v/max*62)}px"></div><div class="bar-lbl">${labels[i]}</div></div>`).join('');
+// ============================================================
+function buildBars() {
+  const data = [42,68,55,80,73,91], labels = ['Ene','Feb','Mar','Abr','May','Jun'];
+  const max = Math.max(...data);
+  document.getElementById('dash-bars').innerHTML = data.map((v,i) =>
+    `<div class="bar-wrap"><div class="bar" style="height:${Math.round(v/max*62)}px"></div><div class="bar-lbl">${labels[i]}</div></div>`
+  ).join('');
 }
-function updateDashStats(){
-  const rows=document.querySelectorAll('#prod-tbody tr');
-  let total=0,valor=0,ganancia=0,bajo=0;
-  rows.forEach(r=>{
-    const cells=r.querySelectorAll('td');
-    if(cells.length<8)return;
+
+function updateDashStats() {
+  const rows = document.querySelectorAll('#prod-tbody tr:not(#prod-empty)');
+  let total = 0, valor = 0, ganancia = 0, bajo = 0;
+  rows.forEach(r => {
+    const cells = r.querySelectorAll('td');
+    if (cells.length < 8) return;
     total++;
-    const stock=parseInt(cells[3].textContent)||0;
-    const costo=parseMoney(cells[4].textContent);
-    const precio=parseMoney(cells[5].textContent);
-    valor+=costo*stock;
-    ganancia+=(precio-costo)*stock;
-    if(stock<=3)bajo++;
+    const stock = parseInt(cells[3].textContent) || 0;
+    const costo = parseMoney(cells[4].textContent);
+    const precio = parseMoney(cells[5].textContent);
+    valor += costo * stock;
+    ganancia += (precio - costo) * stock;
+    if (stock <= 3) bajo++;
   });
-  document.getElementById('s-total').textContent=total;
-  document.getElementById('s-valor').textContent='$'+Math.round(valor/1000)+'k';
-  document.getElementById('s-ganancia').textContent='$'+Math.round(ganancia/1000)+'k';
-  document.getElementById('s-bajo').textContent=bajo;
-  document.getElementById('s-margen').textContent=valor>0?Math.round(ganancia/valor*100)+'% de margen':'—';
-}
-function parseMoney(s){return parseInt((s||'').replace(/[$.]/g,''))||0;}
-
-// FORMS
-function toggleProdForm(){
-  const w=document.getElementById('prod-form-wrap');
-  w.style.display=w.style.display==='none'?'block':'none';
-}
-function toggleSavedForm(){
-  const w=document.getElementById('saved-form-wrap');
-  w.style.display=w.style.display==='none'?'block':'none';
+  document.getElementById('s-total').textContent = total || '0';
+  document.getElementById('s-valor').textContent = valor ? '$' + Math.round(valor/1000) + 'k' : '—';
+  document.getElementById('s-ganancia').textContent = ganancia ? '$' + Math.round(ganancia/1000) + 'k' : '—';
+  document.getElementById('s-bajo').textContent = bajo;
+  document.getElementById('s-margen').textContent = valor > 0 ? Math.round(ganancia/valor*100) + '% de margen' : '—';
 }
 
+function parseMoney(s) { return parseInt((s||'').replace(/[$.]/g,'')) || 0; }
+
+// ============================================================
+// FORMS TOGGLE
+// ============================================================
+function toggleProdForm() {
+  const w = document.getElementById('prod-form-wrap');
+  w.style.display = w.style.display === 'none' ? 'block' : 'none';
+}
+function toggleSavedForm() {
+  const w = document.getElementById('saved-form-wrap');
+  w.style.display = w.style.display === 'none' ? 'block' : 'none';
+}
+
+// ============================================================
 // CALCULADORA
-function calcPrecio(){
-  const costo=parseFloat(document.getElementById('p-costo').value)||0;
-  const box=document.getElementById('calc-box');
-  if(!costo){box.style.display='none';return;}
-  box.style.display='block';
-  const ml=costo*(CFG.ml/100),iva=costo*(CFG.iva/100),op=costo*(CFG.op/100),mg=costo*(CFG.mg/100);
-  const total=costo+ml+iva+op+mg;
-  const fmt=v=>'$'+Math.round(v).toLocaleString('es-CL');
-  document.getElementById('c-costo').textContent=fmt(costo);
-  document.getElementById('c-ml').textContent=fmt(ml);
-  document.getElementById('c-iva').textContent=fmt(iva);
-  document.getElementById('c-op').textContent=fmt(op);
-  document.getElementById('c-mg').textContent=fmt(mg);
-  document.getElementById('c-total').textContent=fmt(total);
-  document.getElementById('c-ml-l').textContent=`Comisión ML (${CFG.ml}%)`;
-  document.getElementById('c-iva-l').textContent=`IVA (${CFG.iva}%)`;
-  document.getElementById('c-op-l').textContent=`Costos op. (${CFG.op}%)`;
-  document.getElementById('c-mg-l').textContent=`Margen (${CFG.mg}%)`;
+// ============================================================
+function calcPrecio() {
+  const costo = parseFloat(document.getElementById('p-costo').value) || 0;
+  const box = document.getElementById('calc-box');
+  if (!costo) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  const ml = costo*(CFG.ml/100), iva = costo*(CFG.iva/100), op = costo*(CFG.op/100), mg = costo*(CFG.mg/100);
+  const total = costo + ml + iva + op + mg;
+  const fmt = v => '$' + Math.round(v).toLocaleString('es-CL');
+  document.getElementById('c-costo').textContent = fmt(costo);
+  document.getElementById('c-ml').textContent = fmt(ml);
+  document.getElementById('c-iva').textContent = fmt(iva);
+  document.getElementById('c-op').textContent = fmt(op);
+  document.getElementById('c-mg').textContent = fmt(mg);
+  document.getElementById('c-total').textContent = fmt(total);
+  document.getElementById('c-ml-l').textContent = `Comisión ML (${CFG.ml}%)`;
+  document.getElementById('c-iva-l').textContent = `IVA (${CFG.iva}%)`;
+  document.getElementById('c-op-l').textContent = `Costos op. (${CFG.op}%)`;
+  document.getElementById('c-mg-l').textContent = `Margen (${CFG.mg}%)`;
   calcGanancia();
 }
-function calcGanancia(){
-  const costo=parseFloat(document.getElementById('p-costo').value)||0;
-  const precio=parseFloat(document.getElementById('p-precio').value)||0;
-  if(!costo)return;
-  const costoTotal=costo*(1+(CFG.ml+CFG.iva+CFG.op)/100);
-  const gan=precio-costoTotal;
-  const pct=precio?Math.round(gan/precio*100):0;
-  document.getElementById('c-ganreal').textContent='$'+Math.round(gan).toLocaleString('es-CL')+' ('+pct+'%)';
+function calcGanancia() {
+  const costo = parseFloat(document.getElementById('p-costo').value) || 0;
+  const precio = parseFloat(document.getElementById('p-precio').value) || 0;
+  if (!costo) return;
+  const costoTotal = costo * (1 + (CFG.ml + CFG.iva + CFG.op)/100);
+  const gan = precio - costoTotal;
+  const pct = precio ? Math.round(gan/precio*100) : 0;
+  document.getElementById('c-ganreal').textContent = '$' + Math.round(gan).toLocaleString('es-CL') + ' (' + pct + '%)';
 }
-function rellenar(){
-  const costo=parseFloat(document.getElementById('p-costo').value)||0;
-  if(!costo)return;
-  const total=Math.round(costo*(1+(CFG.ml+CFG.iva+CFG.op+CFG.mg)/100));
-  document.getElementById('p-precio').value=total;
+function rellenar() {
+  const costo = parseFloat(document.getElementById('p-costo').value) || 0;
+  if (!costo) return;
+  const total = Math.round(costo * (1 + (CFG.ml + CFG.iva + CFG.op + CFG.mg)/100));
+  document.getElementById('p-precio').value = total;
   calcGanancia();
 }
 
-// ADD PRODUCTO
-function addProducto(){
-  const n=document.getElementById('p-nombre').value.trim();
-  if(!n)return alert('Ingresa el nombre del producto');
-  const sku=document.getElementById('p-sku').value||'—';
-  const cat=document.getElementById('p-cat').value||'—';
-  const stock=parseInt(document.getElementById('p-stock').value)||0;
-  const costo=parseFloat(document.getElementById('p-costo').value)||0;
-  const precio=parseFloat(document.getElementById('p-precio').value)||0;
-  const margen=precio&&costo?Math.round((precio-costo)/precio*100):0;
-  const badge=stock===0?'badge-red':(stock<=3?'badge-amber':'badge-green');
-  const badgeT=stock===0?'Sin stock':(stock<=3?'Bajo stock':'OK');
-  const fmt=v=>'$'+Math.round(v).toLocaleString('es-CL');
-  const tbody=document.getElementById('prod-tbody');
-  const tr=document.createElement('tr');
-  tr.innerHTML=`<td class="cell-name">${n}</td><td class="cell-muted">${sku}</td><td>${cat}</td><td>${stock}</td><td>${fmt(costo)}</td><td>${fmt(precio)}</td><td>${margen}%</td><td><span class="badge ${badge}">${badgeT}</span></td><td><button class="btn btn-sm btn-icon" onclick="delRow(this)" title="Eliminar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></td>`;
-  tbody.appendChild(tr);
-  ['p-nombre','p-sku','p-cat','p-stock','p-costo','p-precio'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('calc-box').style.display='none';
-  toggleProdForm();
+// ============================================================
+// PRODUCTOS — SUPABASE
+// ============================================================
+async function loadProductos() {
+  const { data, error } = await sb.from('productos').select('*').order('created_at', {ascending: false});
+  const tbody = document.getElementById('prod-tbody');
+  if (error) { toast('Error cargando productos', 'err'); return; }
+  tbody.innerHTML = '';
+  if (!data || data.length === 0) {
+    tbody.innerHTML = '<tr id="prod-empty"><td colspan="9" style="text-align:center;color:var(--text3);padding:24px">Sin productos aún. ¡Agrega el primero!</td></tr>';
+    return;
+  }
+  data.forEach(p => tbody.appendChild(buildProdRow(p)));
   updateDashStats();
 }
-function delRow(btn){
-  if(confirm('¿Eliminar este producto?')){btn.closest('tr').remove();updateDashStats();}
+
+function buildProdRow(p) {
+  const fmt = v => '$' + Math.round(v).toLocaleString('es-CL');
+  const margen = p.precio && p.costo ? Math.round((p.precio - p.costo)/p.precio*100) : 0;
+  const badge = p.stock === 0 ? 'badge-red' : (p.stock <= 3 ? 'badge-amber' : 'badge-green');
+  const badgeT = p.stock === 0 ? 'Sin stock' : (p.stock <= 3 ? 'Bajo stock' : 'OK');
+  const tr = document.createElement('tr');
+  tr.dataset.id = p.id;
+  tr.innerHTML = `<td class="cell-name">${p.nombre}</td><td class="cell-muted">${p.sku||'—'}</td><td>${p.categoria||'—'}</td><td>${p.stock}</td><td>${fmt(p.costo)}</td><td>${fmt(p.precio)}</td><td>${margen}%</td><td><span class="badge ${badge}">${badgeT}</span></td><td><button class="btn btn-sm btn-icon" onclick="delProducto(this,'${p.id}')" title="Eliminar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></td>`;
+  return tr;
 }
 
-// GUARDADO
-function addSaved(){
-  const n=document.getElementById('s-nombre').value.trim();
-  if(!n)return alert('Ingresa el nombre');
-  const prov=document.getElementById('s-prov').value||'—';
-  const precio=parseInt(document.getElementById('s-precio').value)||0;
-  const min=parseInt(document.getElementById('s-min').value)||1;
-  const link=document.getElementById('s-link').value;
-  const obs=document.getElementById('s-obs').value;
-  const grid=document.getElementById('saved-grid');
-  const card=document.createElement('div');
-  card.className='saved-card';
-  card.innerHTML=`<div class="saved-thumb">📦</div><div class="saved-body"><div class="saved-name">${n}</div><div class="saved-meta">${prov} · $${precio.toLocaleString('es-CL')} · Mín. ${min}u${obs?'<br>'+obs:''}</div><div class="saved-actions">${link?`<a href="${link}" target="_blank" class="btn btn-sm">Ver link</a>`:''}<button class="btn btn-sm btn-primary" onclick="savedToProduct(this,'${n}')">A productos</button><button class="btn btn-sm" onclick="this.closest('.saved-card').remove();updateSavedBadge()">Eliminar</button></div></div>`;
-  grid.insertBefore(card,grid.firstChild);
-  ['s-nombre','s-prov','s-precio','s-min','s-link','s-obs'].forEach(id=>document.getElementById(id).value='');
+async function addProducto() {
+  const n = document.getElementById('p-nombre').value.trim();
+  if (!n) return alert('Ingresa el nombre del producto');
+  const btn = document.getElementById('btn-guardar-prod');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> Guardando…';
+
+  const prod = {
+    nombre: n,
+    sku: document.getElementById('p-sku').value || null,
+    categoria: document.getElementById('p-cat').value || null,
+    stock: parseInt(document.getElementById('p-stock').value) || 0,
+    costo: parseFloat(document.getElementById('p-costo').value) || 0,
+    precio: parseFloat(document.getElementById('p-precio').value) || 0,
+  };
+
+  const { data, error } = await sb.from('productos').insert([prod]).select().single();
+  btn.disabled = false;
+  btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Guardar producto';
+
+  if (error) { toast('Error al guardar: ' + error.message, 'err'); return; }
+
+  // quitar fila vacía si existe
+  const empty = document.getElementById('prod-empty');
+  if (empty) empty.remove();
+
+  document.getElementById('prod-tbody').insertBefore(buildProdRow(data), document.getElementById('prod-tbody').firstChild);
+  ['p-nombre','p-sku','p-cat','p-stock','p-costo','p-precio'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('calc-box').style.display = 'none';
+  toggleProdForm();
+  updateDashStats();
+  toast('Producto guardado ✓');
+}
+
+async function delProducto(btn, id) {
+  if (!confirm('¿Eliminar este producto?')) return;
+  const { error } = await sb.from('productos').delete().eq('id', id);
+  if (error) { toast('Error al eliminar', 'err'); return; }
+  btn.closest('tr').remove();
+  updateDashStats();
+  toast('Producto eliminado');
+}
+
+// ============================================================
+// GUARDADOS — SUPABASE
+// ============================================================
+async function loadGuardados() {
+  const { data, error } = await sb.from('guardados').select('*').order('created_at', {ascending: false});
+  const grid = document.getElementById('saved-grid');
+  if (error) { toast('Error cargando guardados', 'err'); return; }
+  grid.innerHTML = '';
+  if (!data || data.length === 0) {
+    grid.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:10px 0">Sin guardados aún.</div>';
+    updateSavedBadge(0);
+    return;
+  }
+  data.forEach(g => grid.appendChild(buildSavedCard(g)));
+  updateSavedBadge(data.length);
+}
+
+function buildSavedCard(g) {
+  const card = document.createElement('div');
+  card.className = 'saved-card';
+  card.dataset.id = g.id;
+  card.innerHTML = `<div class="saved-thumb">📦</div><div class="saved-body"><div class="saved-name">${g.nombre}</div><div class="saved-meta">${g.proveedor||'—'} · $${(g.precio||0).toLocaleString('es-CL')} · Mín. ${g.minimo||1}u${g.observacion?'<br>'+g.observacion:''}</div><div class="saved-actions">${g.link?`<a href="${g.link}" target="_blank" class="btn btn-sm">Ver link</a>`:''}<button class="btn btn-sm btn-primary" onclick="savedToProduct(this,'${g.nombre.replace(/'/g,"\\'")}')">A productos</button><button class="btn btn-sm" onclick="delGuardado(this,'${g.id}')">Eliminar</button></div></div>`;
+  return card;
+}
+
+async function addSaved() {
+  const n = document.getElementById('s-nombre').value.trim();
+  if (!n) return alert('Ingresa el nombre');
+  const btn = document.getElementById('btn-guardar-saved');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> Guardando…';
+
+  const item = {
+    nombre: n,
+    proveedor: document.getElementById('s-prov').value || null,
+    precio: parseInt(document.getElementById('s-precio').value) || 0,
+    minimo: parseInt(document.getElementById('s-min').value) || 1,
+    link: document.getElementById('s-link').value || null,
+    observacion: document.getElementById('s-obs').value || null,
+  };
+
+  const { data, error } = await sb.from('guardados').insert([item]).select().single();
+  btn.disabled = false;
+  btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Guardar';
+
+  if (error) { toast('Error al guardar: ' + error.message, 'err'); return; }
+
+  const grid = document.getElementById('saved-grid');
+  const empty = grid.querySelector('div:not(.saved-card)');
+  if (empty) empty.remove();
+  grid.insertBefore(buildSavedCard(data), grid.firstChild);
+  ['s-nombre','s-prov','s-precio','s-min','s-link','s-obs'].forEach(id => document.getElementById(id).value = '');
   toggleSavedForm();
-  updateSavedBadge();
-}
-function savedToProduct(btn,name){
-  btn.closest('.saved-card').remove();
-  updateSavedBadge();
-  nav('productos',document.querySelector('.sb-item:nth-child(2)'));
-  setTimeout(()=>{toggleProdForm();document.getElementById('p-nombre').value=name;},200);
-}
-function updateSavedBadge(){
-  const count=document.querySelectorAll('#saved-grid .saved-card').length;
-  const badge=document.getElementById('saved-badge');
-  badge.textContent=count;
-  badge.style.display=count>0?'':'none';
+  updateSavedBadge(document.querySelectorAll('#saved-grid .saved-card').length);
+  toast('Guardado ✓');
 }
 
-// CONFIG
-function saveConfig(show){
-  CFG.ml=parseFloat(document.getElementById('cfg-ml').value)||13;
-  CFG.iva=parseFloat(document.getElementById('cfg-iva').value)||19;
-  CFG.mg=parseFloat(document.getElementById('cfg-mg').value)||30;
-  CFG.op=parseFloat(document.getElementById('cfg-op').value)||5;
-  if(show){
-    const btn=document.getElementById('cfg-save-btn');
-    btn.textContent='✓ Guardado';
-    setTimeout(()=>{btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Guardar configuración';},2000);
+async function delGuardado(btn, id) {
+  const { error } = await sb.from('guardados').delete().eq('id', id);
+  if (error) { toast('Error al eliminar', 'err'); return; }
+  btn.closest('.saved-card').remove();
+  updateSavedBadge(document.querySelectorAll('#saved-grid .saved-card').length);
+  toast('Eliminado');
+}
+
+function savedToProduct(btn, name) {
+  btn.closest('.saved-card').remove();
+  updateSavedBadge(document.querySelectorAll('#saved-grid .saved-card').length);
+  nav('productos', document.querySelector('.sb-item:nth-child(2)'));
+  setTimeout(() => { toggleProdForm(); document.getElementById('p-nombre').value = name; }, 200);
+}
+
+function updateSavedBadge(count) {
+  if (count === undefined) count = document.querySelectorAll('#saved-grid .saved-card').length;
+  const badge = document.getElementById('saved-badge');
+  badge.textContent = count;
+  badge.style.display = count > 0 ? '' : 'none';
+}
+
+// ============================================================
+// CONFIGURACIÓN — SUPABASE
+// ============================================================
+async function loadConfig() {
+  const { data, error } = await sb.from('configuracion').select('*').eq('id', 1).single();
+  if (error || !data) return;
+  CFG.ml = data.ml; CFG.iva = data.iva; CFG.mg = data.margen; CFG.op = data.op;
+  document.getElementById('cfg-ml').value = data.ml;
+  document.getElementById('cfg-iva').value = data.iva;
+  document.getElementById('cfg-mg').value = data.margen;
+  document.getElementById('cfg-op').value = data.op;
+}
+
+async function saveConfig(show) {
+  CFG.ml = parseFloat(document.getElementById('cfg-ml').value) || 13;
+  CFG.iva = parseFloat(document.getElementById('cfg-iva').value) || 19;
+  CFG.mg = parseFloat(document.getElementById('cfg-mg').value) || 30;
+  CFG.op = parseFloat(document.getElementById('cfg-op').value) || 5;
+
+  const { error } = await sb.from('configuracion').upsert({id:1, ml:CFG.ml, iva:CFG.iva, margen:CFG.mg, op:CFG.op});
+
+  if (show) {
+    if (error) { toast('Error al guardar config', 'err'); return; }
+    toast('Configuración guardada ✓');
+    const btn = document.getElementById('cfg-save-btn');
+    btn.textContent = '✓ Guardado';
+    setTimeout(() => { btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Guardar configuración'; }, 2000);
   }
 }
 
+// ============================================================
 // PWA
-if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{
-    const sw=`self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>new Response(''))))`;
-    const blob=new Blob([sw],{type:'application/javascript'});
-    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+// ============================================================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    const sw = `self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>new Response(''))))`;
+    const blob = new Blob([sw], {type:'application/javascript'});
+    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
   });
 }
 </script>
